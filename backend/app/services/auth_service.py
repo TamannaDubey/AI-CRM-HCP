@@ -1,0 +1,60 @@
+from sqlalchemy.orm import Session
+
+from app.models.user import User
+from app.utils.security import create_access_token
+from passlib.context import CryptContext
+
+pwd = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto"
+)
+
+def register(db,data):
+
+    hashed = pwd.hash(data.password)
+
+    user = User(
+
+        username=data.username,
+
+        email=data.email,
+
+        password=hashed
+
+    )
+
+    db.add(user)
+
+    db.commit()
+
+    db.refresh(user)
+
+    return user
+
+def login(db, data):
+
+    user = db.query(User).filter(
+        User.email == data.email
+    ).first()
+
+    if not user:
+        return None
+
+    if not pwd.verify(
+        data.password,
+        user.password
+    ):
+        return None
+
+    access_token = create_access_token(
+        {
+            "sub": user.email,
+            "username": user.username
+        }
+    )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "username": user.username
+    }

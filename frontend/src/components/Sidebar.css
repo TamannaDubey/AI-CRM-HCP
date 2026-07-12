@@ -1,0 +1,37 @@
+.sidebar{
+    width:240px;
+    background:#1f2937;
+    color:white;
+    height:100vh;
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+}
+
+.sidebar h2{
+    margin-bottom:40px;
+}
+
+.sidebar ul{
+    list-style:none;
+    padding:0;
+}
+
+.sidebar li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:18px 0;
+    cursor:pointer;
+}
+
+.sidebar li:hover{
+    color:#60a5fa;
+}
+
+.logout{
+    margin-top:auto;
+    display:flex;
+    gap:10px;
+    cursor:pointer;
+}

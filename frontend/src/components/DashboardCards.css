@@ -1,0 +1,26 @@
+.cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.card {
+  flex: 1;
+  min-width: 220px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,.1);
+  text-align: center;
+}
+
+.card h3 {
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.card h1 {
+  color: #1976d2;
+  font-size: 36px;
+}
