@@ -3,113 +3,116 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../api/api";
 
 const Login = () => {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
 
-    const [form, setForm] = useState({
-        email: "",
-        password: ""
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
     });
+  };
 
-    const handleChange = (e) => {
-        setForm({
-            ...form,
-            [e.target.name]: e.target.value
-        });
-    };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-    const handleSubmit = async (e) => {
+    console.log("Login data:", form);
 
-        e.preventDefault();
+    try {
+      const res = await api.post("/auth/login", form);
 
-        try {
+      console.log("Login response:", res.data);
 
-            const res = await api.post("/auth/login", form);
+      localStorage.setItem("token", res.data.access_token);
+      localStorage.setItem("username", res.data.username);
 
-            localStorage.setItem(
-                "token",
-                res.data.access_token
-            );
+      alert("Login Successful");
 
-            localStorage.setItem(
-                "username",
-                res.data.username
-            );
+      navigate("/dashboard");
+    } catch (err) {
+      console.error("LOGIN ERROR:", err);
 
-            alert("Login Successful");
+      if (err.response) {
+        console.error("Status:", err.response.status);
+        console.error("Response:", err.response.data);
 
-            navigate("/dashboard");
+        alert(
+          `Login failed: ${
+            err.response.data?.detail || "Invalid credentials"
+          }`
+        );
+      } else {
+        console.error("No response received:", err.request);
+        alert("Cannot connect to backend.");
+      }
+    }
+  };
 
-        } catch (err) {
+  return (
+    <div
+      style={{
+        width: "350px",
+        margin: "100px auto",
+        padding: "30px",
+        border: "1px solid #ddd",
+        borderRadius: "10px",
+      }}
+    >
+      <h2>Login</h2>
 
-            console.log(err);
+      <form onSubmit={handleSubmit}>
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          value={form.email}
+          onChange={handleChange}
+          required
+          style={{
+            width: "100%",
+            padding: "10px",
+          }}
+        />
 
-            alert("Invalid Email or Password");
+        <br />
+        <br />
 
-        }
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          value={form.password}
+          onChange={handleChange}
+          required
+          style={{
+            width: "100%",
+            padding: "10px",
+          }}
+        />
 
-    };
+        <br />
+        <br />
 
-    return (
-
-        <div
-            style={{
-                width: "350px",
-                margin: "100px auto",
-                padding: "30px",
-                border: "1px solid #ddd",
-                borderRadius: "10px"
-            }}
+        <button
+          type="submit"
+          style={{
+            width: "100%",
+            padding: "10px",
+          }}
         >
+          Login
+        </button>
+      </form>
 
-            <h2>Login</h2>
+      <br />
 
-            <form onSubmit={handleSubmit}>
-
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"
-                    value={form.email}
-                    onChange={handleChange}
-                    style={{ width: "100%", padding: "10px" }}
-                />
-
-                <br /><br />
-
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={handleChange}
-                    style={{ width: "100%", padding: "10px" }}
-                />
-
-                <br /><br />
-
-                <button
-                    type="submit"
-                    style={{
-                        width: "100%",
-                        padding: "10px"
-                    }}
-                >
-                    Login
-                </button>
-
-            </form>
-
-            <br />
-
-            <Link to="/register">
-                Create New Account
-            </Link>
-
-        </div>
-
-    );
-
+      <Link to="/register">Create New Account</Link>
+    </div>
+  );
 };
 
 export default Login;

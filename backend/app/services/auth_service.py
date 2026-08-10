@@ -1,35 +1,28 @@
 from sqlalchemy.orm import Session
-
 from app.models.user import User
 from app.utils.security import create_access_token
-from passlib.context import CryptContext
+import bcrypt
 
-pwd = CryptContext(
-    schemes=["bcrypt"],
-    deprecated="auto"
-)
 
-def register(db,data):
+def register(db, data):
 
-    hashed = pwd.hash(data.password)
+    hashed_password = bcrypt.hashpw(
+        data.password.encode("utf-8"),
+        bcrypt.gensalt()
+    ).decode("utf-8")
 
     user = User(
-
         username=data.username,
-
         email=data.email,
-
-        password=hashed
-
+        password=hashed_password
     )
 
     db.add(user)
-
     db.commit()
-
     db.refresh(user)
 
     return user
+
 
 def login(db, data):
 
@@ -40,10 +33,12 @@ def login(db, data):
     if not user:
         return None
 
-    if not pwd.verify(
-        data.password,
-        user.password
-    ):
+    password_valid = bcrypt.checkpw(
+        data.password.encode("utf-8"),
+        user.password.encode("utf-8")
+    )
+
+    if not password_valid:
         return None
 
     access_token = create_access_token(
